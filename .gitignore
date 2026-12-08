@@ -1,0 +1,6 @@
+# 민감 원본 파일(GitHub 토큰 포함 가능) 제외
+*.zip
+*.xlsx
+*.xls
+*.csv
+.DS_Store
