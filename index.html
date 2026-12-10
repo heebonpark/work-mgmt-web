@@ -1175,17 +1175,18 @@
 
     /* ===== TAB 2: GitHub 저장소 ===== */
     const WEB_SWITCH_REPOS = [
-      { name: 'work-mgmt-web', label: '업무일반 통합 대시보드 (현재 페이지)', branch: 'main', self: true },
-      { name: 'nx1-p7k9v3', label: '넥서스원 통합 플랫폼', branch: 'main' },
-      { name: 'my-music-studio', label: '나만의 음악 만들기', branch: 'main' },
-      { name: 'sh-v6m9p2', label: '쇼츠/웹 앱 (sh)', branch: 'main' },
-      { name: 'ca-v8x4k2', label: '기업분석 앱 (ca)', branch: 'main' },
-      { name: 'bid-p9m3r7', label: '입찰정보 앱 (bid)', branch: 'main' },
-      { name: 'adm-r8q4k2', label: '관리자 콘솔 (adm)', branch: 'main' },
-      { name: 'ax-pf26-k9m4p7', label: 'AX 포트폴리오 (ax)', branch: 'main' },
-      { name: 'sbiz-m4q8w2', label: '소상공인 상권지도 (sbiz)', branch: 'main' },
-      { name: 'bossam-truck', label: '보쌈트럭 앱', branch: 'main' },
-      { name: 'hr-k7m2x9', label: '부동산 청약/홈레이더 (hr)', branch: 'main' },
+      { owner: 'heebonpark', name: 'work-mgmt-web', label: '업무일반 통합 대시보드 (현재 페이지 · 업무용)', branch: 'main', self: true },
+      { owner: 'seeplus0303', name: 'nx1-p7k9v3', label: '넥서스원 통합 플랫폼 (개인 이관)', branch: 'main' },
+      { owner: 'seeplus0303', name: 'loan-workbench-site', label: '보험사 융자업무 워크벤치 (개인 이관)', branch: 'main' },
+      { owner: 'seeplus0303', name: 'my-music-studio', label: '나만의 음악 만들기 (개인 이관)', branch: 'main' },
+      { owner: 'seeplus0303', name: 'sh-v6m9p2', label: '쇼츠/웹 앱 (sh · 개인 이관)', branch: 'main' },
+      { owner: 'seeplus0303', name: 'ca-v8x4k2', label: '기업분석 앱 (ca · 개인 이관)', branch: 'main' },
+      { owner: 'seeplus0303', name: 'bid-p9m3r7', label: '입찰정보 앱 (bid · 개인 이관)', branch: 'main' },
+      { owner: 'seeplus0303', name: 'adm-r8q4k2', label: '관리자 콘솔 (adm · 개인 이관)', branch: 'main' },
+      { owner: 'seeplus0303', name: 'ax-pf26-k9m4p7', label: 'AX 포트폴리오 (ax · 개인 이관)', branch: 'main' },
+      { owner: 'seeplus0303', name: 'sbiz-m4q8w2', label: '소상공인 상권지도 (sbiz · 개인 이관)', branch: 'main' },
+      { owner: 'seeplus0303', name: 'bossam-truck', label: '보쌈트럭 앱 (개인 이관)', branch: 'main' },
+      { owner: 'seeplus0303', name: 'hr-k7m2x9', label: '부동산 청약/홈레이더 (hr · 개인 이관)', branch: 'main' },
     ];
     const GH_TOKEN_KEY = 'work_mgmt_gh_pat_v1';
     const liveRepoState = {};
@@ -1233,26 +1234,28 @@
       }
 
       grid.innerHTML = WEB_SWITCH_REPOS.map(item => {
-        const match = githubList.find(r => r.owner === 'heebonpark' && r.name === item.name);
+        const owner = item.owner || 'heebonpark';
+        const key = `${owner}/${item.name}`;
+        const match = githubList.find(r => r.name === item.name && (r.owner === owner || r.owner === 'heebonpark'));
         const branch = (match && match.branch) || item.branch || 'main';
-        const isPriv = liveRepoState.hasOwnProperty(item.name)
-          ? liveRepoState[item.name]
-          : (item.self ? false : (match ? match.isPrivate : true));
-        const pageUrl = `https://heebonpark.github.io/${item.name}/`;
+        const isPriv = liveRepoState.hasOwnProperty(key)
+          ? liveRepoState[key]
+          : (match ? match.isPrivate : true);
+        const pageUrl = `https://${owner}.github.io/${item.name}/`;
         return `
           <div class="switch-card ${isPriv ? '' : 'is-public'}">
             <div class="switch-card-top">
-              <strong style="font-size:12.5px; color:#0f172a;">${esc(item.name)}</strong>
+              <strong style="font-size:12.5px; color:#0f172a;">${esc(item.name)} <span style="font-weight:500;font-size:11px;color:#64748b;">(${esc(owner)})</span></strong>
               <span class="tag ${isPriv ? 'tag-priv' : 'tag-pub'}">${isPriv ? '🔒 비공개' : '🔓 공개중'}</span>
             </div>
             <div style="font-size:11.5px; color:#475569;">${esc(item.label)}</div>
             <div class="switch-card-actions">
               ${isPriv
-                ? `<button class="act act-dl" onclick="toggleRepoVisibility('${item.name}', false, '${branch}')">🔓 공개 + 웹 켜기</button>`
-                : `<button class="act" style="color:#dc2626; border-color:#fecaca;" onclick="toggleRepoVisibility('${item.name}', true, '${branch}')">🔒 비공개로 잠금</button>
+                ? `<button class="act act-dl" onclick="toggleRepoVisibility('${item.name}', false, '${branch}', '${owner}')">🔓 공개 + 웹 켜기</button>`
+                : `<button class="act" style="color:#dc2626; border-color:#fecaca;" onclick="toggleRepoVisibility('${item.name}', true, '${branch}', '${owner}')">🔒 비공개로 잠금</button>
                    <a href="${pageUrl}" target="_blank" rel="noopener noreferrer" class="act act-open">웹 열기 ↗</a>`
               }
-              <a href="https://github.com/heebonpark/${item.name}" target="_blank" rel="noopener noreferrer" class="act">저장소</a>
+              <a href="https://github.com/${owner}/${item.name}" target="_blank" rel="noopener noreferrer" class="act">저장소</a>
             </div>
           </div>
         `;
@@ -1265,14 +1268,16 @@
       showToast('실시간 공개/비공개 상태를 조회 중...');
       let ok = 0;
       await Promise.all(WEB_SWITCH_REPOS.map(async item => {
+        const owner = item.owner || 'heebonpark';
+        const key = `${owner}/${item.name}`;
         try {
-          const res = await fetch(`https://api.github.com/repos/heebonpark/${item.name}`, {
+          const res = await fetch(`https://api.github.com/repos/${owner}/${item.name}`, {
             headers: { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json' }
           });
           if (res.ok) {
             const data = await res.json();
-            liveRepoState[item.name] = !!data.private;
-            const found = githubList.find(r => r.owner === 'heebonpark' && r.name === item.name);
+            liveRepoState[key] = !!data.private;
+            const found = githubList.find(r => r.name === item.name && (r.owner === owner || r.owner === 'heebonpark'));
             if (found) found.isPrivate = !!data.private;
             ok++;
           }
@@ -1283,15 +1288,17 @@
       showToast(ok ? `${ok}개 저장소 실시간 상태 갱신 완료` : '조회 실패 — 토큰 권한을 확인하세요.');
     }
 
-    async function toggleRepoVisibility(repoName, makePrivate, branch) {
+    async function toggleRepoVisibility(repoName, makePrivate, branch, owner) {
+      owner = owner || 'heebonpark';
+      const key = `${owner}/${repoName}`;
       const tok = getGhToken();
       if (!tok) { openGhTokenModal(); return; }
       if (repoName === 'work-mgmt-web' && makePrivate) {
         if (!confirm('현재 열려있는 통합 대시보드(work-mgmt-web)를 비공개로 전환하면 이 웹 링크 접속이 중단됩니다. 계속할까요?')) return;
       }
-      showToast(`${repoName} → ${makePrivate ? '비공개' : '공개'} 전환 중...`);
+      showToast(`${owner}/${repoName} → ${makePrivate ? '비공개' : '공개'} 전환 중...`);
       try {
-        const res = await fetch(`https://api.github.com/repos/heebonpark/${repoName}`, {
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repoName}`, {
           method: 'PATCH',
           headers: {
             'Authorization': 'Bearer ' + tok,
@@ -1302,11 +1309,11 @@
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
-          return alert(`전환 실패 (${res.status}): ${err.message || '토큰 권한(repo 또는 Administration)을 확인하세요.'}`);
+          return alert(`전환 실패 (${res.status}): ${err.message || '토큰 권한(해당 계정의 repo 또는 Administration)을 확인하세요.'}`);
         }
         if (!makePrivate) {
           // Enable GitHub Pages automatically when making public
-          await fetch(`https://api.github.com/repos/heebonpark/${repoName}/pages`, {
+          await fetch(`https://api.github.com/repos/${owner}/${repoName}/pages`, {
             method: 'POST',
             headers: {
               'Authorization': 'Bearer ' + tok,
@@ -1316,12 +1323,12 @@
             body: JSON.stringify({ build_type: 'legacy', source: { branch: branch || 'main', path: '/' } })
           }).catch(() => {});
         }
-        liveRepoState[repoName] = makePrivate;
-        const found = githubList.find(r => r.owner === 'heebonpark' && r.name === repoName);
+        liveRepoState[key] = makePrivate;
+        const found = githubList.find(r => r.name === repoName && (r.owner === owner || r.owner === 'heebonpark'));
         if (found) found.isPrivate = makePrivate;
         renderWebSwitches();
         renderGithub();
-        showToast(makePrivate ? `🔒 ${repoName} 비공개 전환 완료` : `🔓 ${repoName} 공개 전환 완료 (웹 링크 약 30초 후 활성화)`);
+        showToast(makePrivate ? `🔒 ${owner}/${repoName} 비공개 전환 완료` : `🔓 ${owner}/${repoName} 공개 전환 완료 (웹 링크 약 30초 후 활성화)`);
       } catch (e) {
         alert('네트워크 오류: ' + e.message);
       }
@@ -1330,13 +1337,15 @@
     async function lockAllWebApps() {
       const tok = getGhToken();
       if (!tok) { openGhTokenModal(); return; }
-      if (!confirm('통합 대시보드(work-mgmt-web)를 제외한 나머지 10개 웹 앱을 모두 비공개로 전환할까요?')) return;
-      showToast('10개 저장소 일괄 비공개 전환 중...');
+      if (!confirm('통합 대시보드(work-mgmt-web)를 제외한 나머지 웹 앱을 모두 비공개로 전환할까요?')) return;
+      showToast('저장소 일괄 비공개 전환 중...');
       let done = 0;
       for (const item of WEB_SWITCH_REPOS) {
         if (item.self) continue;
+        const owner = item.owner || 'heebonpark';
+        const key = `${owner}/${item.name}`;
         try {
-          const res = await fetch(`https://api.github.com/repos/heebonpark/${item.name}`, {
+          const res = await fetch(`https://api.github.com/repos/${owner}/${item.name}`, {
             method: 'PATCH',
             headers: {
               'Authorization': 'Bearer ' + tok,
@@ -1346,8 +1355,8 @@
             body: JSON.stringify({ private: true })
           });
           if (res.ok) {
-            liveRepoState[item.name] = true;
-            const found = githubList.find(r => r.owner === 'heebonpark' && r.name === item.name);
+            liveRepoState[key] = true;
+            const found = githubList.find(r => r.name === item.name && (r.owner === owner || r.owner === 'heebonpark'));
             if (found) found.isPrivate = true;
             done++;
           }
